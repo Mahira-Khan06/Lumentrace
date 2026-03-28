@@ -2,12 +2,11 @@ import express from "express"
 import { createServer } from "http"
 import { WebSocketServer, WebSocket } from "ws"
 import { startSimulator } from "./simulator.js"
+import { clients } from "./clients.js"
 
 const app = express()
 const server = createServer(app)
 const wss = new WebSocketServer({ server })
-
-const clients = new Set<WebSocket>()
 
 app.get("/health", (_, res) => {
   res.json({ status: "ok", timestamp: Date.now(), connections: clients.size })
@@ -33,11 +32,9 @@ wss.on("connection", (ws, req) => {
   })
 })
 
-const PORT = process.env.PORT || 5000
+const PORT = process.env.PORT || 4000
 server.listen(PORT, () => {
   console.log(`[server] running on http://localhost:${PORT}`)
   console.log(`[ws] websocket ready on ws://localhost:${PORT}`)
   startSimulator()
 })
-
-export { clients }

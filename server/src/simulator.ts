@@ -1,7 +1,7 @@
 import { WebSocket } from "ws"
 import { v4 as uuidv4 } from "uuid"
-import { clients } from "./index"
-import { LumenEvent, EventType } from "./types"
+import { clients } from "./clients.js"
+import { LumenEvent, EventType } from "./type.js"
 
 const EVENT_TYPES: EventType[] = ["pageview", "signup", "error", "transaction"]
 
