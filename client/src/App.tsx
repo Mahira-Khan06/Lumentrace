@@ -1,121 +1,63 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useWebSocket } from "./hooks/useWebSocket.js"
+import type { ConnectionStatus } from "./types/index.js"
 
-function App() {
-  const [count, setCount] = useState(0)
+const STATUS_COLOR: Record<ConnectionStatus, string> = {
+  connecting: "#BA7517",
+  connected: "#1D9E75",
+  disconnected: "#E24B4A",
+}
+
+export default function App() {
+  const { events, status } = useWebSocket()
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div style={{ fontFamily: "monospace", padding: "2rem", maxWidth: "900px", margin: "0 auto" }}>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "2rem" }}>
+        <h1 style={{ margin: 0, fontSize: "1.4rem", fontWeight: 500 }}>Lumentrace</h1>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <div style={{
+            width: "8px", height: "8px", borderRadius: "50%",
+            background: STATUS_COLOR[status]
+          }} />
+          <span style={{ fontSize: "12px", color: "#888" }}>{status}</span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <p style={{ fontSize: "13px", color: "#888", marginBottom: "1rem" }}>
+        {events.length} events received
+      </p>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        {events.map((event) => (
+          <div key={event.id} style={{
+            padding: "8px 12px",
+            borderRadius: "6px",
+            background: "#111",
+            border: "0.5px solid #222",
+            display: "flex",
+            gap: "12px",
+            fontSize: "12px",
+          }}>
+            <span style={{ color: EVENT_COLOR[event.type], minWidth: "90px" }}>
+              {event.type}
+            </span>
+            <span style={{ color: "#666" }}>
+              {new Date(event.timestamp).toLocaleTimeString()}
+            </span>
+            <span style={{ color: "#555", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {JSON.stringify(event.payload)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 
-export default App
+const EVENT_COLOR: Record<string, string> = {
+  pageview: "#378ADD",
+  signup: "#1D9E75",
+  error: "#E24B4A",
+  transaction: "#BA7517",
+}
