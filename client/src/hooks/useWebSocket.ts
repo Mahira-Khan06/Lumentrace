@@ -21,7 +21,6 @@ export function useWebSocket(): UseWebSocketReturn {
 
     const ws = new WebSocket(WS_URL)
     wsRef.current = ws
-    setStatus("connecting")
 
     ws.onopen = () => {
       if (!isMounted.current) return
