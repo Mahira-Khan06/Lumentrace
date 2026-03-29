@@ -1,0 +1,28 @@
+:root {
+  --bg-base: #0a0a0a;
+  --bg-surface: #111111;
+  --bg-elevated: #1a1a1a;
+  --bg-hover: #222222;
+
+  --border: #222222;
+  --border-subtle: #1a1a1a;
+
+  --text-primary: #e0e0e0;
+  --text-secondary: #888888;
+  --text-tertiary: #555555;
+
+  --accent-blue: #378ADD;
+  --accent-green: #1D9E75;
+  --accent-amber: #BA7517;
+  --accent-red: #E24B4A;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --sidebar-width: 220px;
+  --topnav-height: 52px;
+}
