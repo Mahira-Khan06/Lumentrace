@@ -9,7 +9,7 @@ const server = createServer(app)
 const wss = new WebSocketServer({ server })
 
 app.get("/health", (_, res) => {
-  res.json({ status: "ok", timestamp: Date.now(), connections: clients.size })
+  res.json({ status: "okie", timestamp: Date.now(), connections: clients.size })
 })
 
 wss.on("connection", (ws, req) => {
