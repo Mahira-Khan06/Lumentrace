@@ -2,6 +2,7 @@ import { useWebSocket } from "./hooks/useWebSocket.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
 import { MainContent } from "./components/layout/MainContent.js"
+import { MetricsRow } from "./components/dashboard/MetricsRow.js"
 import "./styles/tokens.css"
 
 export default function App() {
@@ -13,13 +14,7 @@ export default function App() {
       <div style={{ flex: 1 }}>
         <TopNav eventCount={events.length} />
         <MainContent>
-          <p style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "12px",
-            color: "var(--text-tertiary)",
-          }}>
-            {events.length} events in buffer — charts coming in stage 6
-          </p>
+          <MetricsRow events={events} />
         </MainContent>
       </div>
     </div>
