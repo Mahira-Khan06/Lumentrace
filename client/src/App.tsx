@@ -4,6 +4,7 @@ import { TopNav } from "./components/layout/TopNav.js"
 import { MainContent } from "./components/layout/MainContent.js"
 import { MetricsRow } from "./components/dashboard/MetricsRow.js"
 import { EventsChart } from "./components/dashboard/EventsChart.js"
+import { EventFeed } from "./components/dashboard/EventFeed.js"
 import "./styles/tokens.css"
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <MainContent>
           <MetricsRow events={events} />
           <EventsChart events={events} />
+          <EventFeed events={events} />
         </MainContent>
       </div>
     </div>
