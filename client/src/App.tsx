@@ -1,4 +1,5 @@
 import { useWebSocket } from "./hooks/useWebSocket.js"
+import { useEventStore } from "./stores/useEventStore.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
 import { MainContent } from "./components/layout/MainContent.js"
@@ -9,7 +10,8 @@ import { EventFeed } from "./components/dashboard/EventFeed.js"
 import "./styles/tokens.css"
 
 export default function App() {
-  const { events, status } = useWebSocket()
+  useWebSocket()
+  const { events, status } = useEventStore()
 
   return (
     <div style={{ display: "flex", background: "var(--bg-base)", minHeight: "100vh" }}>

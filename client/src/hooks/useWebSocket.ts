@@ -1,26 +1,20 @@
-import { useEffect, useRef, useState, useCallback } from "react"
-import type { LumenEvent, ConnectionStatus, WSMessage } from "../types/index.js"
+import { useEffect, useRef, useCallback } from "react"
+import { useEventStore } from "../stores/useEventStore.js"
+import type { WSMessage, LumenEvent } from "../types/index.js"
 
 const WS_URL = "ws://localhost:4000"
-const MAX_EVENTS = 100
 
-interface UseWebSocketReturn {
-  events: LumenEvent[]
-  status: ConnectionStatus
-  clearEvents: () => void
-}
-
-export function useWebSocket(): UseWebSocketReturn {
-  const [events, setEvents] = useState<LumenEvent[]>([])
-  const [status, setStatus] = useState<ConnectionStatus>("connecting")
+export function useWebSocket() {
   const wsRef = useRef<WebSocket | null>(null)
   const isMounted = useRef(true)
+  const { addEvent, setStatus } = useEventStore()
 
   const connect = useCallback(() => {
     if (!isMounted.current) return
 
     const ws = new WebSocket(WS_URL)
     wsRef.current = ws
+    setStatus("connecting")
 
     ws.onopen = () => {
       if (!isMounted.current) return
@@ -30,16 +24,10 @@ export function useWebSocket(): UseWebSocketReturn {
 
     ws.onmessage = (e: MessageEvent) => {
       if (!isMounted.current) return
-
       try {
         const message = JSON.parse(e.data as string) as WSMessage
-
         if (message.type === "event") {
-          const event = message.payload as LumenEvent
-          setEvents((prev) => {
-            const updated = [event, ...prev]
-            return updated.slice(0, MAX_EVENTS)
-          })
+          addEvent(message.payload as LumenEvent)
         }
       } catch (err) {
         console.error("[ws] failed to parse message", err)
@@ -56,19 +44,14 @@ export function useWebSocket(): UseWebSocketReturn {
       console.error("[ws] error", err)
       setStatus("disconnected")
     }
-  }, [])
+  }, [addEvent, setStatus])
 
   useEffect(() => {
     isMounted.current = true
     connect()
-
     return () => {
       isMounted.current = false
       wsRef.current?.close()
     }
   }, [connect])
-
-  const clearEvents = useCallback(() => setEvents([]), [])
-
-  return { events, status, clearEvents }
 }
