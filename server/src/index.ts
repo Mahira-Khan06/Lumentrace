@@ -1,18 +1,20 @@
 import express from "express"
 import { createServer } from "http"
 import { WebSocketServer, WebSocket } from "ws"
-import { startSimulator } from "./simulator.js"
 import { clients } from "./clients.js"
+import { startSimulator } from "./simulator.js"
+import { LumenEvent } from "./type.js"
+import { insertEvent } from "./db.js"
 
 const app = express()
 const server = createServer(app)
 const wss = new WebSocketServer({ server })
 
 app.get("/health", (_, res) => {
-  res.json({ status: "okie", timestamp: Date.now(), connections: clients.size })
+  res.json({ status: "ok", timestamp: Date.now(), connections: clients.size })
 })
 
-wss.on("connection", (ws, req) => {
+wss.on("connection", (ws, _req) => {
   clients.add(ws)
   console.log(`[ws] client connected — total: ${clients.size}`)
 
@@ -20,6 +22,15 @@ wss.on("connection", (ws, req) => {
     type: "connection_ack",
     payload: { message: "connected to lumentrace", timestamp: Date.now() }
   }))
+
+  ws.on("message", async (data) => {
+    try {
+      const event = JSON.parse(data.toString()) as LumenEvent
+      await insertEvent(event.id, event.type, event.timestamp, event.payload)
+    } catch (err) {
+      console.error("[db] insert failed:", err)
+    }
+  })
 
   ws.on("close", () => {
     clients.delete(ws)
@@ -32,7 +43,8 @@ wss.on("connection", (ws, req) => {
   })
 })
 
-const PORT = process.env.PORT || 4000
+const PORT = process.env["PORT"] ?? 4000
+
 server.listen(PORT, () => {
   console.log(`[server] running on http://localhost:${PORT}`)
   console.log(`[ws] websocket ready on ws://localhost:${PORT}`)
