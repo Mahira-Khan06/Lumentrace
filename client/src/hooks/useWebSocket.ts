@@ -30,7 +30,7 @@ export function useWebSocket() {
           addEvent(message.payload as LumenEvent)
         }
       } catch (err) {
-        console.error("[ws] failed to parse message", err)
+        console.error("[ws] failed to parse message/messages", err)
       }
     }
 
