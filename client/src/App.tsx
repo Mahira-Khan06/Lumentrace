@@ -1,5 +1,7 @@
+import { useState } from "react"
 import { useWebSocket } from "./hooks/useWebSocket.js"
 import { useEventStore } from "./stores/useEventStore.js"
+import { useHistoricalEvents } from "./hooks/useHistoricalEvents.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
 import { MainContent } from "./components/layout/MainContent.js"
@@ -7,29 +9,67 @@ import { MetricsRow } from "./components/dashboard/MetricsRow.js"
 import { EventsChart } from "./components/dashboard/EventsChart.js"
 import { ErrorRateChart } from "./components/dashboard/ErrorRateChart.js"
 import { EventFeed } from "./components/dashboard/EventFeed.js"
+import { TimeRangeSelector } from "./components/dashboard/TimeRangeSelector.js"
+import type { LumenEvent } from "./types/index.js"
 import "./styles/tokens.css"
 
 export default function App() {
   useWebSocket()
   const { events, status } = useEventStore()
+  const [timeRange, setTimeRange] = useState(60_000)
+  const { data: historicalEvents = [], isLoading } = useHistoricalEvents(timeRange)
+
+  const allEvents = [
+    ...events,
+    ...historicalEvents.filter(
+      (h) => !events.find((e) => e.id === h.id)
+    ).map((h) => ({
+      ...h,
+      type: h.type as LumenEvent["type"],
+    } as LumenEvent)),
+  ]
 
   return (
     <div style={{ display: "flex", background: "var(--bg-base)", minHeight: "100vh" }}>
       <Sidebar status={status} />
       <div style={{ flex: 1 }}>
-        <TopNav eventCount={events.length} />
+        <TopNav eventCount={allEvents.length} />
         <MainContent>
-          <MetricsRow events={events} />
+          <MetricsRow events={allEvents} />
+
           <div style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "12px",
-            marginBottom: "24px",
+            display: "flex",
+            justifyContent: "flex-end",
+            marginBottom: "12px",
           }}>
-            <EventsChart events={events} />
-            <ErrorRateChart events={events} />
+            <TimeRangeSelector selected={timeRange} onChange={setTimeRange} />
           </div>
-          <EventFeed events={events} />
+
+          {isLoading ? (
+            <div style={{
+              height: "200px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "var(--text-tertiary)",
+              fontSize: "12px",
+              fontFamily: "var(--font-mono)",
+            }}>
+              loading historical data...
+            </div>
+          ) : (
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "12px",
+              marginBottom: "24px",
+            }}>
+              <EventsChart events={allEvents} />
+              <ErrorRateChart events={allEvents} />
+            </div>
+          )}
+
+          <EventFeed events={allEvents} />
         </MainContent>
       </div>
     </div>
