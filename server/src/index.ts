@@ -1,18 +1,26 @@
 import express from "express"
+import cors from "cors"
 import { createServer } from "http"
 import { WebSocketServer, WebSocket } from "ws"
 import { clients } from "./clients.js"
 import { startSimulator } from "./simulator.js"
 import { LumenEvent } from "./type.js"
 import { insertEvent } from "./db.js"
+import eventsRouter from "./routes/events.js"
 
 const app = express()
-const server = createServer(app)
-const wss = new WebSocketServer({ server })
+
+app.use(cors({ origin: "http://localhost:5173" }))
+app.use(express.json())
 
 app.get("/health", (_, res) => {
   res.json({ status: "ok", timestamp: Date.now(), connections: clients.size })
 })
+
+app.use("/api/events", eventsRouter)
+
+const server = createServer(app)
+const wss = new WebSocketServer({ server })
 
 wss.on("connection", (ws, _req) => {
   clients.add(ws)
