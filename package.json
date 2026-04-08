@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "A real-time analytics dashboard that streams live event data via WebSockets, visualizes it through interactive charts, and lets users monitor, filter, and investigate system metrics — all updating without a single page refresh.",
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace=client\" \"npm run dev --workspace=server\"",
     "client": "npm run dev --workspace=client",
@@ -23,5 +26,8 @@
   "homepage": "https://github.com/Walker71619/Lumen#readme",
   "devDependencies": {
     "concurrently": "^8.2.0"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.96.2"
   }
 }
