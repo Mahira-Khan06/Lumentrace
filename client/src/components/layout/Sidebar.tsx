@@ -75,18 +75,31 @@ export function Sidebar({ status }: SidebarProps) {
         ))}
       </nav>
 
-      <div style={{
-        padding: "16px 20px",
-        borderTop: "0.5px solid var(--border)",
-        fontSize: "11px",
-        fontFamily: "var(--font-mono)",
-        color: "var(--text-tertiary)",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: statusColor }} />
-          {status}
-        </div>
-      </div>
+      {newFunction()}
     </aside>
   )
+
+  function newFunction() {
+    return <div style={{
+      padding: "16px 20px",
+      borderTop: "0.5px solid var(--border)",
+      fontSize: "11px",
+      fontFamily: "var(--font-mono)",
+      color: "var(--text-tertiary)",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{
+          width: "6px", height: "6px",
+          borderRadius: "50%",
+          background: statusColor,
+        }} />
+        {status}
+        {status === "disconnected" && (
+          <span style={{ color: "var(--accent-amber)", marginLeft: "4px" }}>
+            retrying...
+          </span>
+        )}
+      </div>
+    </div>
+  }
 }
