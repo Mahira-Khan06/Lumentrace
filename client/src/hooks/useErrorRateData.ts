@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { lttb } from "../utils/lttb.js"
 import type { LumenEvent } from "../types/index.js"
 
 interface ErrorRatePoint {
@@ -39,11 +40,32 @@ export function useErrorRateData(events: LumenEvent[]): ErrorRatePoint[] {
       }
     })
 
-    return Array.from(totalBuckets.entries()).map(([time, total]) => ({
-      time,
-      rate: total > 0
-        ? parseFloat(((( errorBuckets.get(time) ?? 0) / total) * 100).toFixed(1))
-        : 0,
-    }))
+    const points = Array.from(totalBuckets.entries())
+      .sort((a, b) => {
+        const aTime = new Date(a[0]).getTime()
+        const bTime = new Date(b[0]).getTime()
+        return aTime - bTime
+      })
+      .map(([time, total]) => ({
+        x: new Date(time).getTime(),
+        y:
+          total > 0
+            ? parseFloat(
+                (((errorBuckets.get(time) ?? 0) / total) * 100).toFixed(1)
+              )
+            : 0,
+        time,
+      }))
+
+    const downsampled =
+      points.length > 200 ? lttb(points, 200) : points
+
+    return downsampled.map((point) => {
+      const originalPoint = points.find(p => p.x === point.x && p.y === point.y)
+      return {
+        time: originalPoint?.time ?? "",
+        rate: point.y,
+      }
+    })
   }, [events])
 }
