@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react"
-import { useEventStore } from "../../store/useEventStore.js"
+import { useEventStore } from "../../stores/useEventStore.js"
 import { detectAnomalies } from "../../utils/anomaly.js"
 
 export function AnomalyToast() {
   const { events } = useEventStore()
-  const [visible, setVisible]     = useState(false)
-  const [message, setMessage]     = useState("")
-  const [timeoutId, setTimeoutId] = useState<ReturnType<typeof setTimeout> | null>(null)
+  const [toast, setToast] = useState({ visible: false, message: "", timeoutId: null as ReturnType<typeof setTimeout> | null })
 
   useEffect(() => {
     if (events.length < 10) return
@@ -23,18 +21,19 @@ export function AnomalyToast() {
     const { anomalies, mean, stdDev } = detectAnomalies(values)
 
     if (anomalies.length > 0 && stdDev > 0) {
-      setMessage(
-        `Anomaly detected — spike of ${Math.round(mean + 2 * stdDev)}+ events/s`
-      )
-      setVisible(true)
-
-      if (timeoutId) clearTimeout(timeoutId)
-      const id = setTimeout(() => setVisible(false), 4000)
-      setTimeoutId(id)
+      if (toast.timeoutId) clearTimeout(toast.timeoutId)
+      const hideId = setTimeout(() => setToast(t => ({ ...t, visible: false })), 4000)
+      setTimeout(() => {
+        setToast({
+          visible: true,
+          message: `Anomaly detected — spike of ${Math.round(mean + 2 * stdDev)}+ events/s`,
+          timeoutId: hideId,
+        })
+      }, 0)
     }
   }, [events])
 
-  if (!visible) return null
+  if (!toast.visible) return null
 
   return (
     <div style={{
@@ -63,10 +62,10 @@ export function AnomalyToast() {
         fontFamily: "var(--font-mono)",
         color: "var(--text-primary)",
       }}>
-        {message}
+        {toast.message}
       </span>
       <button
-        onClick={() => setVisible(false)}
+        onClick={() => setToast(t => ({ ...t, visible: false }))}
         style={{
           marginLeft: "auto",
           background: "transparent",
