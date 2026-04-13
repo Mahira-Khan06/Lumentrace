@@ -10,7 +10,8 @@ import { EventsChart } from "./components/dashboard/EventsChart.js"
 import { ErrorRateChart } from "./components/dashboard/ErrorRateChart.js"
 import { EventFeed } from "./components/dashboard/EventFeed.js"
 import { TimeRangeSelector } from "./components/dashboard/TimeRangeSelector.js"
-import type { LumenEvent } from "./types/index.js"
+import { DonutChart } from "./components/dashboard/DonutChart.js"
+import { AnomalyToast } from "./components/ui/Toast.js"
 import "./styles/tokens.css"
 
 export default function App() {
@@ -23,10 +24,7 @@ export default function App() {
     ...events,
     ...historicalEvents.filter(
       (h) => !events.find((e) => e.id === h.id)
-    ).map((h) => ({
-      ...h,
-      type: h.type as LumenEvent["type"],
-    } as LumenEvent)),
+    ),
   ]
 
   return (
@@ -36,7 +34,7 @@ export default function App() {
         <TopNav eventCount={allEvents.length} />
         <MainContent>
           <MetricsRow events={allEvents} />
-
+          <DonutChart events={allEvents} />
           <div style={{
             display: "flex",
             justifyContent: "flex-end",
@@ -44,7 +42,6 @@ export default function App() {
           }}>
             <TimeRangeSelector selected={timeRange} onChange={setTimeRange} />
           </div>
-
           {isLoading ? (
             <div style={{
               height: "200px",
@@ -68,10 +65,10 @@ export default function App() {
               <ErrorRateChart events={allEvents} />
             </div>
           )}
-
           <EventFeed events={allEvents} />
         </MainContent>
       </div>
+      <AnomalyToast />
     </div>
   )
 }
