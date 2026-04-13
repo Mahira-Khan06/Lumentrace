@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from "react"
-import { useEventStore } from "../stores/useEventStore.js"
+import { useEventStore } from "../store/useEventStore.js"
 import type { WSMessage, LumenEvent } from "../types/index.js"
 
 const WS_URL = "ws://localhost:4000"

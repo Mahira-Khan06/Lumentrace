@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useWebSocket } from "./hooks/useWebSocket.js"
-import { useEventStore } from "./stores/useEventStore.js"
+import { useEventStore } from "./store/useEventStore.js"
 import { useHistoricalEvents } from "./hooks/useHistoricalEvents.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
