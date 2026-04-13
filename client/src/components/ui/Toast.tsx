@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useEventStore } from "../../store/useEventStore.js"
+import { useEventStore } from "../../stores/useEventStore.js"
 import { detectAnomalies } from "../../utils/anomaly.js"
 
 export function AnomalyToast() {

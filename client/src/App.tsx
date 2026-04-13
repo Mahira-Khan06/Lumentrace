@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useWebSocket } from "./hooks/useWebSocket.js"
-import { useEventStore } from "./store/useEventStore.js"
+import { useEventStore } from "./stores/useEventStore.js"
 import { useHistoricalEvents } from "./hooks/useHistoricalEvents.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
@@ -20,12 +20,9 @@ export default function App() {
   const [timeRange, setTimeRange] = useState(60_000)
   const { data: historicalEvents = [], isLoading } = useHistoricalEvents(timeRange)
 
-  const allEvents = [
-    ...events,
-    ...historicalEvents.filter(
-      (h) => !events.find((e) => e.id === h.id)
-    ),
-  ]
+  const allEvents = events.filter(
+    (e) => !historicalEvents.find((h) => h.id === e.id)
+  )
 
   return (
     <div style={{ display: "flex", background: "var(--bg-base)", minHeight: "100vh" }}>
@@ -33,8 +30,8 @@ export default function App() {
       <div style={{ flex: 1 }}>
         <TopNav eventCount={allEvents.length} />
         <MainContent>
-          <MetricsRow events={allEvents} />
-          <DonutChart events={allEvents} />
+          <MetricsRow events={events} />
+          <DonutChart events={events} />
           <div style={{
             display: "flex",
             justifyContent: "flex-end",
