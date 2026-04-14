@@ -1,3 +1,5 @@
+import { memo } from "react"
+
 interface MetricCardProps {
   label: string
   value: string | number
@@ -5,7 +7,7 @@ interface MetricCardProps {
   accent?: string
 }
 
-export function MetricCard({ label, value, sub, accent }: MetricCardProps) {
+export const MetricCard = memo(function MetricCard({ label, value, sub, accent }: MetricCardProps) {
   return (
     <div style={{
       background: "var(--bg-surface)",
@@ -46,4 +48,4 @@ export function MetricCard({ label, value, sub, accent }: MetricCardProps) {
       )}
     </div>
   )
-}
+})

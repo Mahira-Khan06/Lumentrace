@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState } from "react"
+import { useRef, useState, useCallback, memo } from "react"
+import { FixedSizeList } from "react-window"
 import type { LumenEvent } from "../../types/index.js"
 
 interface EventFeedProps {
@@ -14,7 +15,6 @@ const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
 
 function PayloadSummary({ event }: { event: LumenEvent }) {
   const p = event.payload
-
   if (event.type === "pageview") {
     return (
       <span>
@@ -48,17 +48,76 @@ function PayloadSummary({ event }: { event: LumenEvent }) {
   return <span style={{ color: "var(--text-tertiary)" }}>—</span>
 }
 
-export function EventFeed({ events }: EventFeedProps) {
-  const listRef = useRef<HTMLDivElement>(null)
-  const [paused, setPaused] = useState(false)
-  const visible = events.slice(0, 50)
+interface RowData {
+  events: LumenEvent[]
+}
 
-  useEffect(() => {
-    if (paused) return
-    if (listRef.current) {
-      listRef.current.scrollTop = 0
-    }
-  }, [events, paused])
+const Row = memo(({ index, style, data }: { index: number; style: React.CSSProperties; data: RowData }) => {
+  const event = data.events[index]
+  if (!event) return null
+
+  const badge = BADGE_STYLES[event.type] ?? BADGE_STYLES["pageview"]!
+
+  return (
+    <div style={{
+      ...style,
+      display: "grid",
+      gridTemplateColumns: "110px 90px 1fr",
+      alignItems: "center",
+      gap: "12px",
+      padding: "0 20px",
+      borderBottom: "0.5px solid var(--border-subtle)",
+      background: index === 0 ? "rgba(55,138,221,0.03)" : "transparent",
+    }}>
+      <span style={{
+        display: "inline-block",
+        padding: "2px 8px",
+        borderRadius: "4px",
+        fontSize: "11px",
+        fontFamily: "var(--font-mono)",
+        fontWeight: 500,
+        background: badge.bg,
+        color: badge.color,
+        textAlign: "center",
+      }}>
+        {event.type}
+      </span>
+      <span style={{
+        fontSize: "11px",
+        fontFamily: "var(--font-mono)",
+        color: "var(--text-tertiary)",
+      }}>
+        {new Date(event.timestamp).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })}
+      </span>
+      <span style={{
+        fontSize: "12px",
+        fontFamily: "var(--font-mono)",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+      }}>
+        <PayloadSummary event={event} />
+      </span>
+    </div>
+  )
+})
+
+Row.displayName = "EventRow"
+
+export const EventFeed = memo(({ events }: EventFeedProps) => {
+  const listRef   = useRef<FixedSizeList>(null)
+  const [paused, setPaused] = useState(false)
+  const visible   = events.slice(0, 100)
+
+  const handleMouseEnter = useCallback(() => setPaused(true),  [])
+  const handleMouseLeave = useCallback(() => {
+    setPaused(false)
+    listRef.current?.scrollTo(0)
+  }, [])
 
   return (
     <div style={{
@@ -67,7 +126,6 @@ export function EventFeed({ events }: EventFeedProps) {
       borderRadius: "var(--radius-md)",
       overflow: "hidden",
     }}>
-
       <div style={{
         display: "flex",
         alignItems: "center",
@@ -99,77 +157,28 @@ export function EventFeed({ events }: EventFeedProps) {
             fontFamily: "var(--font-mono)",
             color: "var(--text-tertiary)",
           }}>
-            last 50
+            {visible.length} events
           </span>
         </div>
       </div>
 
       <div
-        ref={listRef}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        style={{
-          height: "320px",
-          overflowY: "auto",
-          scrollbarWidth: "thin",
-          scrollbarColor: "#222 transparent",
-        }}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
-        {visible.map((event, i) => {
-          const badge = BADGE_STYLES[event.type] ?? BADGE_STYLES["pageview"]
-          return (
-            <div
-              key={event.id}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "110px 90px 1fr",
-                alignItems: "center",
-                gap: "12px",
-                padding: "8px 20px",
-                borderBottom: "0.5px solid var(--border-subtle)",
-                background: i === 0 ? "rgba(55,138,221,0.03)" : "transparent",
-                transition: "background 0.2s",
-              }}
-            >
-              <span style={{
-                display: "inline-block",
-                padding: "2px 8px",
-                borderRadius: "4px",
-                fontSize: "11px",
-                fontFamily: "var(--font-mono)",
-                fontWeight: 500,
-                background: badge.bg,
-                color: badge.color,
-                textAlign: "center",
-              }}>
-                {event.type}
-              </span>
-
-              <span style={{
-                fontSize: "11px",
-                fontFamily: "var(--font-mono)",
-                color: "var(--text-tertiary)",
-              }}>
-                {new Date(event.timestamp).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  second: "2-digit",
-                })}
-              </span>
-
-              <span style={{
-                fontSize: "12px",
-                fontFamily: "var(--font-mono)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}>
-                <PayloadSummary event={event} />
-              </span>
-            </div>
-          )
-        })}
+        <FixedSizeList
+          ref={listRef}
+          height={320}
+          itemCount={visible.length}
+          itemSize={40}
+          width="100%"
+          itemData={{ events: visible }}
+        >
+          {Row}
+        </FixedSizeList>
       </div>
     </div>
   )
-}
+})
+
+EventFeed.displayName = "EventFeed"
