@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { MetricCard } from "./MetricCard.js"
 import { useMetrics } from "../../hooks/useMetrics.js"
 import type { LumenEvent } from "../../types/index.js"
@@ -6,7 +7,7 @@ interface MetricsRowProps {
   events: LumenEvent[]
 }
 
-export function MetricsRow({ events }: MetricsRowProps) {
+export const MetricsRow = memo(function MetricsRow({ events }: MetricsRowProps) {
   const metrics = useMetrics(events)
 
   return (
@@ -41,4 +42,4 @@ export function MetricsRow({ events }: MetricsRowProps) {
       />
     </div>
   )
-}
+})
