@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useWebSocket } from "./hooks/useWebSocket.js"
-import { useEventStore } from "./store/useEventStore.js"
+import { useEventStore } from "./stores/useEventStore.js"
 import { useHistoricalEvents } from "./hooks/useHistoricalEvents.js"
+import type { EventType } from "./types/index.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
 import { MainContent } from "./components/layout/MainContent.js"
@@ -24,9 +25,14 @@ export default function App() {
 
   const allEvents = [
     ...events,
-    ...historicalEvents.filter(
-      (h) => !events.find((e) => e.id === h.id)
-    ),
+    ...historicalEvents
+      .filter(
+        (h) => !events.find((e) => e.id === h.id)
+      )
+      .map((h) => ({
+        ...h,
+        type: h.type as EventType,
+      })),
   ]
 
   return (
