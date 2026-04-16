@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useWebSocket } from "./hooks/useWebSocket.js"
-import { useEventStore } from "./stores/useEventStore.js"
+import { useEventStore } from "./store/useEventStore.js"
 import { useHistoricalEvents } from "./hooks/useHistoricalEvents.js"
 import { Sidebar } from "./components/layout/Sidebar.js"
 import { TopNav } from "./components/layout/TopNav.js"
@@ -12,6 +12,8 @@ import { EventFeed } from "./components/dashboard/EventFeed.js"
 import { TimeRangeSelector } from "./components/dashboard/TimeRangeSelector.js"
 import { DonutChart } from "./components/dashboard/DonutChart.js"
 import { AnomalyToast } from "./components/ui/Toast.js"
+import { ChartSkeleton } from "./components/ui/ChartSkeleton.js"
+import { MetricCardSkeleton } from "./components/ui/MetricCardSkeleton.js"
 import "./styles/tokens.css"
 
 export default function App() {
@@ -20,9 +22,12 @@ export default function App() {
   const [timeRange, setTimeRange] = useState(60_000)
   const { data: historicalEvents = [], isLoading } = useHistoricalEvents(timeRange)
 
-  const allEvents = events.filter(
-    (e) => !historicalEvents.find((h) => h.id === e.id)
-  )
+  const allEvents = [
+    ...events,
+    ...historicalEvents.filter(
+      (h) => !events.find((e) => e.id === h.id)
+    ),
+  ]
 
   return (
     <div style={{ display: "flex", background: "var(--bg-base)", minHeight: "100vh" }}>
@@ -30,8 +35,24 @@ export default function App() {
       <div style={{ flex: 1 }}>
         <TopNav eventCount={allEvents.length} />
         <MainContent>
-          <MetricsRow events={events} />
-          <DonutChart events={events} />
+
+          {isLoading ? (
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gap: "12px",
+              marginBottom: "24px",
+            }}>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <MetricCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : (
+            <MetricsRow events={allEvents} />
+          )}
+
+          <DonutChart events={allEvents} />
+
           <div style={{
             display: "flex",
             justifyContent: "flex-end",
@@ -39,17 +60,16 @@ export default function App() {
           }}>
             <TimeRangeSelector selected={timeRange} onChange={setTimeRange} />
           </div>
+
           {isLoading ? (
             <div style={{
-              height: "200px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--text-tertiary)",
-              fontSize: "12px",
-              fontFamily: "var(--font-mono)",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "12px",
+              marginBottom: "24px",
             }}>
-              loading historical data...
+              <ChartSkeleton />
+              <ChartSkeleton />
             </div>
           ) : (
             <div style={{
@@ -62,6 +82,7 @@ export default function App() {
               <ErrorRateChart events={allEvents} />
             </div>
           )}
+
           <EventFeed events={allEvents} />
         </MainContent>
       </div>
