@@ -41,19 +41,6 @@ and investigate system metrics.
 
 ---
 
-## Architecture
-
-Event Simulator → WebSocket Server → TimescaleDB
-↓
-React Client
-├── useWebSocket (live stream)
-├── useHistoricalEvents (REST + React Query)
-├── useChartData + LTTB downsampling
-├── useMetrics (derived state)
-└── detectAnomalies (2σ spike detection)
-
----
-
 
 ## Getting started
 
